@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-charcoal: #15110e;
+  --color-saffron: #e9a23b;
+  --color-brick: #9e2f1f;
+  --color-rice: #f4efe6;
+  --color-curry: #3f5b3a;
+
+  --font-serif: var(--font-young-serif), Georgia, serif;
+  --font-sans: var(--font-hanken-grotesk), system-ui, sans-serif;
+  --font-odia: var(--font-anek-odia), sans-serif;
+}
+
+:root {
+  --charcoal: #15110e;
+  --saffron: #e9a23b;
+  --brick-red: #9e2f1f;
+  --rice-white: #f4efe6;
+  --curry-green: #3f5b3a;
+}
+
+html {
+  background-color: var(--charcoal);
+  color: var(--rice-white);
+  scroll-behavior: auto;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--charcoal);
+  color: var(--rice-white);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Editorial responsive display headings */
+.heading-hero {
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 8.2vw, 7.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+}
+
+.heading-editorial {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 5.4vw, 4.85rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.eyebrow-label {
+  font-family: var(--font-sans);
+  font-size: clamp(0.6875rem, 0.9vw, 0.8125rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Subtle film grain texture */
+.grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* Outline display text (Gen-Z editorial magazine vibe) */
+.text-stroke-rice {
+  -webkit-text-stroke: 1.5px rgba(244, 239, 230, 0.35);
+  color: transparent;
+}
+
+.text-stroke-saffron {
+  -webkit-text-stroke: 1.5px rgba(233, 162, 59, 0.55);
+  color: transparent;
+}
+
+/* Infinite kinetic marquee */
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 28s linear infinite;
+}
+
+.animate-marquee-fast {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 18s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee,
+.marquee-wrapper:hover .animate-marquee-fast {
+  animation-play-state: paused;
+}
+
+/* Subtle floating sticker motion */
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1.5deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.8s ease-in-out infinite;
+}
+
+/* Pulsing live badge dot */
+@keyframes pulseDot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0.35;
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+
+/* Subtle hero steam drift */
+@keyframes steamRise {
+  0% {
+    transform: translateY(16px) scaleX(1);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.32;
+  }
+  70% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: translateY(-76px) scaleX(1.18);
+    opacity: 0;
+  }
+}
+
+.steam-plume {
+  animation: steamRise 5.5s ease-in-out infinite;
+}
+
+.steam-plume-delayed {
+  animation: steamRise 6.8s ease-in-out 1.8s infinite;
+}
+
+/* Slow spinning stamp badge */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam-plume,
+  .steam-plume-delayed,
+  .animate-marquee,
+  .animate-marquee-fast,
+  .animate-float-slow,
+  .animate-pulse-dot,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+}
+
+/* Focus visible ring */
+:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 3px;
+}
