@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/auth";
 import {
+  isSupabaseEnabled,
   readSiteData,
   writeSiteData,
   type OfferItem,
@@ -8,13 +10,18 @@ import {
 } from "@/lib/store";
 import type { MenuCategory } from "@/data/menu";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const authed = await isAdminAuthenticated();
   if (!authed) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const data = await readSiteData();
-  return NextResponse.json(data);
+  return NextResponse.json(
+    { ...data, _storage: isSupabaseEnabled() ? "supabase" : "local" },
+    { headers: { "Cache-Control": "no-store, max-age=0" } }
+  );
 }
 
 export async function PUT(request: Request) {
@@ -39,11 +46,22 @@ export async function PUT(request: Request) {
     };
 
     await writeSiteData(updated);
-    return NextResponse.json({ ok: true, data: updated });
-  } catch {
+    revalidatePath("/");
+    revalidatePath("/about");
+
+    return NextResponse.json({
+      ok: true,
+      storage: isSupabaseEnabled() ? "supabase" : "local",
+      data: updated,
+    });
+  } catch (err) {
+    console.error("Admin save failed:", err);
     return NextResponse.json(
-      { error: "Failed to save changes." },
-      { status: 400 }
+      {
+        error:
+          err instanceof Error ? err.message : "Failed to save changes.",
+      },
+      { status: 500 }
     );
   }
 }

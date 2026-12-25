@@ -126,8 +126,12 @@ export async function readSiteData(): Promise<SiteData> {
         const seed = readLocalFile();
         await writeSiteData(seed);
         return seed;
+      } else {
+        const text = await res.text();
+        console.error(`Supabase read failed (${res.status}):`, text);
       }
-    } catch {
+    } catch (err) {
+      console.error("Supabase read error:", err);
       // Fall back to local/initial data if Supabase is unreachable
     }
   }
