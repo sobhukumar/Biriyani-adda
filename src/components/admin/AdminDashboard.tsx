@@ -28,20 +28,29 @@ export function AdminDashboard({
   const [loading, setLoading] = useState(false);
 
   const [siteData, setSiteData] = useState<SiteData | null>(null);
+  const [storageMode, setStorageMode] = useState<"supabase" | "local" | null>(
+    null
+  );
   const [activeTab, setActiveTab] = useState<AdminTab>("menu");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [saving, setSaving] = useState(false);
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [saveMessage, setSaveMessage] = useState<{
+    text: string;
+    ok: boolean;
+  } | null>(null);
 
   // Load data once authenticated
   useEffect(() => {
     if (!authed) return;
-    fetch("/api/admin/data")
+    fetch("/api/admin/data", { cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error("Unauthorized");
-        return res.json() as Promise<SiteData>;
+        return res.json() as Promise<
+          SiteData & { _storage?: "supabase" | "local" }
+        >;
       })
       .then((data) => {
+        setStorageMode(data._storage ?? null);
         setSiteData(data);
         if (data.categories.length > 0) {
           setSelectedCategoryId(data.categories[0].id);
@@ -94,11 +103,31 @@ export function AdminDashboard({
           content: siteData.content,
         }),
       });
-      if (!res.ok) throw new Error("Save failed");
-      setSaveMessage("All changes saved and live on the website.");
-      setTimeout(() => setSaveMessage(null), 3500);
-    } catch {
-      setSaveMessage("Error saving changes. Please retry.");
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        storage?: "supabase" | "local";
+      };
+      if (!res.ok) {
+        throw new Error(json.error || `Save failed (${res.status})`);
+      }
+      if (json.storage) setStorageMode(json.storage);
+      setSaveMessage({
+        text:
+          json.storage === "supabase"
+            ? "Saved permanently to Supabase & live on website."
+            : "Saved locally (Supabase env vars not detected).",
+        ok: true,
+      });
+      setTimeout(() => setSaveMessage(null), 4000);
+    } catch (err) {
+      setSaveMessage({
+        text:
+          err instanceof Error
+            ? err.message
+            : "Error saving changes. Please retry.",
+        ok: false,
+      });
     } finally {
       setSaving(false);
     }
@@ -233,9 +262,25 @@ export function AdminDashboard({
       <header className="sticky top-0 z-30 border-b border-rice/15 bg-charcoal/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.22em] text-saffron">
-              Biryani Adda · Owner Console
-            </p>
+            <div className="flex items-center gap-2.5">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-saffron">
+                Biryani Adda · Owner Console
+              </p>
+              {storageMode && (
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.16em]",
+                    storageMode === "supabase"
+                      ? "bg-curry text-rice"
+                      : "bg-brick text-rice"
+                  )}
+                >
+                  {storageMode === "supabase"
+                    ? "Supabase Connected"
+                    : "Local Storage Only"}
+                </span>
+              )}
+            </div>
             <h1 className="font-serif text-xl text-rice sm:text-2xl">
               Website &amp; Menu Manager
             </h1>
@@ -275,10 +320,17 @@ export function AdminDashboard({
 
         {/* Save Status Toast */}
         {saveMessage && (
-          <div className="border-t border-curry/40 bg-curry/25 px-4 py-2 text-center text-xs font-medium text-rice">
+          <div
+            className={cn(
+              "border-t px-4 py-2 text-center text-xs font-medium text-rice",
+              saveMessage.ok
+                ? "border-curry/40 bg-curry/30"
+                : "border-brick bg-brick/40"
+            )}
+          >
             <span className="inline-flex items-center gap-2">
-              <Check className="h-3.5 w-3.5 text-saffron" />
-              {saveMessage}
+              {saveMessage.ok && <Check className="h-3.5 w-3.5 text-saffron" />}
+              {saveMessage.text}
             </span>
           </div>
         )}

@@ -101,6 +101,19 @@ function writeLocalFile(data: SiteData): void {
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), "utf-8");
 }
 
+function getSupabaseHeaders(serviceKey: string, extra?: Record<string, string>) {
+  const headers: Record<string, string> = {
+    apikey: serviceKey,
+    ...extra,
+  };
+  // Legacy service_role keys are JWTs (eyJ...) and need Authorization Bearer.
+  // New Supabase secret keys (sb_secret_...) must NOT be sent as a Bearer JWT.
+  if (!serviceKey.startsWith("sb_secret_")) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
+}
+
 export async function readSiteData(): Promise<SiteData> {
   const supabase = getSupabaseConfig();
 
@@ -109,10 +122,7 @@ export async function readSiteData(): Promise<SiteData> {
       const res = await fetch(
         `${supabase.url}/rest/v1/site_data?id=eq.${SUPABASE_ROW_ID}&select=data`,
         {
-          headers: {
-            apikey: supabase.serviceKey,
-            Authorization: `Bearer ${supabase.serviceKey}`,
-          },
+          headers: getSupabaseHeaders(supabase.serviceKey),
           cache: "no-store",
         }
       );
@@ -145,12 +155,10 @@ export async function writeSiteData(data: SiteData): Promise<void> {
   if (supabase) {
     const res = await fetch(`${supabase.url}/rest/v1/site_data`, {
       method: "POST",
-      headers: {
-        apikey: supabase.serviceKey,
-        Authorization: `Bearer ${supabase.serviceKey}`,
+      headers: getSupabaseHeaders(supabase.serviceKey, {
         "Content-Type": "application/json",
         Prefer: "resolution=merge-duplicates,return=minimal",
-      },
+      }),
       body: JSON.stringify({
         id: SUPABASE_ROW_ID,
         data,
