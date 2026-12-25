@@ -8,3 +8,6 @@ create table if not exists public.site_data (
 
 -- Keep RLS enabled; our Next.js server routes use SUPABASE_SERVICE_ROLE_KEY
 alter table public.site_data enable row level security;
+
+-- Grant table privileges to service_role
+grant select, insert, update, delete on public.site_data to service_role;
