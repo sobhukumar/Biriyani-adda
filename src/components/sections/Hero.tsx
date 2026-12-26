@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/Button";
 gsap.registerPlugin(ScrollTrigger);
 
 const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=1920&q=85";
+  "https://res.cloudinary.com/ew4jkfow/image/upload/v1798265020/hero_image.jpg";
 
 interface HeroProps {
   content?: SiteContent;
